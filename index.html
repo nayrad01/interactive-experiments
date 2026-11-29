@@ -46,10 +46,10 @@ function sub(a,b){return a.map((v,i)=>v-b[i])}
 // A cortical sculpture: two lobed surfaces with nonuniform sulci, lit in three dimensions.
 const brainLines=[];{
 let r=rng(52);
-for(let side of [-1,1])for(let j=0;j<44;j++){
-let u0=(j+.5)/44*Math.PI;let points=[];
-for(let k=0;k<=100;k++){
-let v=k/100*TAU,u=u0+.048*Math.sin(v*8+j*.61)+.022*Math.sin(v*19+j*.9);
+for(let side of [-1,1])for(let j=0;j<30;j++){
+let u0=(j+.5)/30*Math.PI;let points=[];
+for(let k=0;k<=60;k++){
+let v=k/60*TAU,u=u0+.048*Math.sin(v*8+j*.61)+.022*Math.sin(v*19+j*.9);
 let x=side*(.34+.56*Math.sin(u)*Math.cos(v)),y=.75*Math.cos(u),z=.89*Math.sin(u)*Math.sin(v);
 x=side*max(.045,Math.abs(x));let ridge=1+.052*Math.sin(v*14+u*19)+.035*Math.cos(v*21-u*12);
 points.push([x*ridge,y*ridge,z*ridge]);
@@ -59,7 +59,7 @@ function brain(cx,cy,s,a,b,alpha=1){
 let pieces=[];for(let l of brainLines){let ps=l.p.map(p=>rotate(p,a,b));for(let i=1;i<ps.length;i++){let A=ps[i-1],B=ps[i];if((A[2]+B[2])/2<-.48)continue;pieces.push([A,B,l.r,(A[2]+B[2])/2])}}
 pieces.sort((a,b)=>a[3]-b[3]);g.save();g.globalAlpha=alpha;
 glow(cx,cy,s*1.9,'rgba(92,151,169,.13)');
-for(let [a,b,r,z] of pieces){let A=project(a,cx,cy,s),B=project(b,cx,cy,s);let lit=clamp(.40+z*.45-a[1]*.29-a[0]*.14);let width=max(.8,s*.044*A[3]);seg(A[0],A[1],B[0],B[1],rgb(18+lit*42,24+lit*54,31+lit*64,.98),width*1.65);seg(A[0],A[1],B[0],B[1],rgb(72+lit*158,82+lit*125,86+lit*104,.96),width);seg(A[0]-.7,A[1]-.8,B[0]-.7,B[1]-.8,rgb(150+lit*90,145+lit*90,128+lit*85,.21),width*.21)}
+for(let [a,b,r,z] of pieces){let A=project(a,cx,cy,s),B=project(b,cx,cy,s);let lit=clamp(.40+z*.45-a[1]*.29-a[0]*.14);let width=max(.8,s*.060*A[3]);seg(A[0],A[1],B[0],B[1],rgb(18+lit*42,24+lit*54,31+lit*64,.98),width*1.65);seg(A[0],A[1],B[0],B[1],rgb(72+lit*158,82+lit*125,86+lit*104,.96),width);if(r>.55)seg(A[0]-.7,A[1]-.8,B[0]-.7,B[1]-.8,rgb(150+lit*90,145+lit*90,128+lit*85,.21),width*.21)}
 g.restore();
 }
 function prologue(){bg('#090f16','#040607','#38525e50',.52,.35,.62);let [x,y]=hero(),s=size()*.39*(.84+.16*ease(t/3));g.save();g.globalCompositeOperation='screen';for(let i=0;i<100;i++){let [a,b,c,d,e]=stars[i];let ang=a*TAU+t*.018*(i%2?1:-1),r=s*(1.15+b*.86),X=x+Math.cos(ang)*r,Y=y+Math.sin(ang)*r*.8;circle(X,Y,.4+c*1.2,rgb(130,178,189,.15+.26*d));if(i%8===0)glow(X,Y,8+c*6,rgb(97,177,211,.12))}g.restore();brain(x,y,s,t*.14+.2,-.12);dust(a=>rgb(171,195,185,a),100,.008);vignette()}
@@ -93,7 +93,7 @@ for(let j=0;j<rings;j++)for(let k=0;k<n;k++){let a=j*n+k,b=j*n+(k+1)%n,c=(j+1)*n
 function stoneScene(){bg('#37271f','#100e0d','#b77b486b',.26,.24,.70);let [x,y]=hero(),s=size()*.37*(.80+.20*ease(t/2.6));for(let i=0;i<30;i++){let [a,b,c,d,e]=stars[i];let X=a*W+Math.sin(t*.12+i)*13,Y=b*H*.83;glow(X,Y,12+c*c*size()*.16,rgb(232,171,102,.05+d*.10));if(c>.8)ellipse(X,Y,8+c*11,8+c*11,rgb(218,165,107,.07))}
 ellipse(x,y+s*1.16,s*.63,s*.095,'#0007');glow(x,y+s*1.13,s*.73,'#0c08088c');let v=stone.v.map(p=>rotate(p,t*.23+yaw+.65,-.15+pitch)),faces=stone.f.map(f=>{let a=v[f[0]],b=v[f[1]],c=v[f[2]],n=norm(cross(sub(b,a),sub(c,a)));return {p:[a,b,c],n,z:(a[2]+b[2]+c[2])/3,r:f[3]}}).sort((a,b)=>a.z-b.z);
 for(let f of faces){let p=f.p.map(a=>project(a,x,y,s));let n=f.n;let l=clamp(.26+Math.abs(n[0]*-.55+n[1]*-.64+n[2]*.53)*.66+f.r*.14);let col=rgb(46+l*151,37+l*120,28+l*88);let q=gradient(p[0][0],p[0][1],p[2][0],p[2][1],[[0,col],[1,rgb(38+l*135,30+l*107,24+l*79)]]);poly(p.map(a=>a.slice(0,2)),q,'#271c1b35',.6);
-if(f.z>-.05){g.save();g.clip();for(let j=0;j<8;j++){let k=stars[(j+Math.floor(f.r*180))%250],a=k[0],b=k[1];if(a+b>1){a=1-a;b=1-b}let X=p[0][0]+(p[1][0]-p[0][0])*a+(p[2][0]-p[0][0])*b,Y=p[0][1]+(p[1][1]-p[0][1])*a+(p[2][1]-p[0][1])*b;ellipse(X,Y,.5+k[2]*1.5,.3+k[3]*.8,rgb(239,211,164,.10+k[4]*.17),k[1]*TAU)}g.restore()}}
+if(f.z>-.05){g.save();g.clip();for(let j=0;j<4;j++){let k=stars[(j+Math.floor(f.r*180))%250],a=k[0],b=k[1];if(a+b>1){a=1-a;b=1-b}let X=p[0][0]+(p[1][0]-p[0][0])*a+(p[2][0]-p[0][0])*b,Y=p[0][1]+(p[1][1]-p[0][1])*a+(p[2][1]-p[0][1])*b;ellipse(X,Y,.5+k[2]*1.5,.3+k[3]*.8,rgb(239,211,164,.10+k[4]*.17),k[1]*TAU)}g.restore()}}
 glow(x-s*.36,y-s*.68,s*.51,'#f6c58a21');dust(a=>rgb(242,198,141,a*.9),80,.009);vignette()}
 // Campfire, with independent sparks, turbulent flame tongues, ground and ember bed.
 const embers=Array.from({length:150},()=>[R(),R(),R(),R(),R()]);const logs=Array.from({length:8},(_,i)=>[i/8*TAU,.3+R()*.4,R()]);
@@ -118,7 +118,7 @@ let flicker=.92+.08*Math.sin(t*7)*Math.sin(t*3.7),lx=W*.28+Math.sin(t*.63)*W*.07
 const glyphs=Array.from({length:72},()=>Array.from({length:3+Math.floor(R()*4)},()=>[R(),R(),R(),R()]));
 function tabletScene(){bg('#25231e','#090a09','#ad93625c',.45,.22,.67);let [x,y]=hero(),s=size()*.40*(.86+.14*ease(t/2.7)),angle=.08+Math.sin(t*.22)*.045;
 g.save();g.translate(x,y);g.rotate(angle);g.scale(s,s);glow(0,.86,1.5,'#0009');let p=[[-.82,-.9],[.70,-.96],[.86,-.78],[.83,.75],[.64,.92],[-.73,.88],[-.89,.65],[-.91,-.69]];
-poly(p.map(([a,b])=>[a+.075,b+.09]),'#4d3324');let q=gradient(-.9,-.9,.9,.9,[[0,'#c19a6b'],[.42,'#a97c52'],[1,'#6e4a33']]);poly(p,q,'#dfb07c70',.012);g.save();g.clip();for(let i=0;i<2000;i++){let k=stars[i%250],a=(k[0]+i*.6180339)%1,b=(k[1]+i*.41421)%1;ellipse(a*1.8-.9,b*1.9-.95,.003+k[2]*.008,.002+k[3]*.005,rgb(k[4]>.5?225:52,k[4]>.5?180:32,k[4]>.5?130:20,.09+k[3]*.13))}
+poly(p.map(([a,b])=>[a+.075,b+.09]),'#4d3324');let q=gradient(-.9,-.9,.9,.9,[[0,'#c19a6b'],[.42,'#a97c52'],[1,'#6e4a33']]);poly(p,q,'#dfb07c70',.012);g.save();g.clip();for(let i=0;i<900;i++){let k=stars[i%250],a=(k[0]+i*.6180339)%1,b=(k[1]+i*.41421)%1;ellipse(a*1.8-.9,b*1.9-.95,.003+k[2]*.008,.002+k[3]*.005,rgb(k[4]>.5?225:52,k[4]>.5?180:32,k[4]>.5?130:20,.09+k[3]*.13))}
 for(let j=0;j<8;j++){let yy=-.73+j*.20;seg(-.74,yy+.12,.69,yy+.12,'#69452e55',.007);for(let k=0;k<9;k++){let xx=-.68+k*.16;for(let [a,b,c,d] of glyphs[j*9+k]){let X=xx+(a-.5)*.075,Y=yy+(b-.5)*.10,A=c*TAU,dx=Math.cos(A)*(.035+d*.034),dy=Math.sin(A)*(.035+d*.034);poly([[X,Y],[X-dy*.45,Y+dx*.45],[X+dx,Y+dy]],'#553726b7');seg(X-dy*.45,Y+dx*.45,X+dx,Y+dy,'#e7b98282',.006)}}}
 g.restore();g.restore();dust(a=>rgb(225,196,152,a*.7),85,.007);vignette()}
 // Three dimensional neurons, branches and signal propagation.
